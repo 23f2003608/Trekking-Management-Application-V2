@@ -1,0 +1,11 @@
+Flask
+Flask-SQLAlchemy
+Flask-Caching
+Flask-JWT-Extended
+Flask-Security-Too
+Flask-CORS
+celery
+redis
+requests
+Flask-Mail
+email-validator
