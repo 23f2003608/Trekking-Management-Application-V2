@@ -9,3 +9,4 @@ redis
 requests
 Flask-Mail
 email-validator
+argon2_cffi
