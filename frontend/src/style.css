@@ -1,43 +1,569 @@
 :root {
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-  color: #1f2937;
-  background: #f5f7fb;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Healthleap-Inspired Architectural Gallery Palette */
+  --fl-bg: #f9f9f9;
+  --fl-bg-secondary: #efefed;
+  --fl-surface: #ffffff;
+
+  /* Quiet Graphite & Slate Inks */
+  --fl-ink: #2a2c30;
+  --fl-ink-secondary: #6c7079;
+  --fl-ink-muted: #8d919a;
+  --fl-ink-inverse: #ffffff;
+  --fl-ink-inverse-soft: rgba(255, 255, 255, 0.78);
+
+  /* Alpine Pine, Luminous Moss & Sky Accents */
+  --fl-pine: #2b615a;
+  --fl-pine-hover: #214e48;
+  --fl-pine-deep: #1b3b37;
+  --fl-moss: #effbe3;
+  --fl-moss-strong: #daf3a2;
+  --fl-sky: #1f79cd;
+  --fl-sky-soft: #eaf1fd;
+  --fl-earth: #887365;
+  --fl-amber: #9f6315;
+  --fl-amber-soft: #fbf2e1;
+  --fl-rose: #b83b4a;
+  --fl-rose-soft: #fcecee;
+
+  /* Whisper Hairlines & Soft Elevation */
+  --fl-border: #eaeae6;
+  --fl-border-strong: #dcdcd6;
+  --fl-shadow-xs: 0 1px 2px rgba(34, 47, 28, 0.03);
+  --fl-shadow-sm: 0 8px 24px -10px rgba(34, 47, 28, 0.07), 0 1px 2px rgba(34, 47, 28, 0.03);
+  --fl-shadow-md: 0 20px 48px -18px rgba(34, 47, 28, 0.12);
+  --fl-shadow-lg: 0 32px 72px -22px rgba(24, 34, 28, 0.2);
+
+  /* Organic Architectural Radii */
+  --fl-radius-xl: 30px;
+  --fl-radius-lg: 22px;
+  --fl-radius-md: 14px;
+  --fl-radius-btn: 10px;
+  --fl-radius-pill: 9999px;
+
+  /* Typography */
+  --fl-font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Motion */
+  --fl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Workspace Shell */
+  --fl-sidebar-w: 256px;
+  --fl-header-h: 66px;
+
+  /* Bootstrap Token Alignment */
+  --bs-body-font-family: var(--fl-font);
+  --bs-body-bg: var(--fl-bg);
+  --bs-body-color: var(--fl-ink);
+  --bs-border-radius: 12px;
+  --bs-border-radius-lg: 22px;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(135deg, #f8fbff 0%, #f3f7ff 100%);
+  font-family: var(--fl-font);
+  font-optical-sizing: auto;
+  font-feature-settings: 'ss02' 1, 'ss07' 1;
+  color: var(--fl-ink);
+  background-color: var(--fl-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 #app {
   min-height: 100vh;
 }
 
-.btn {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--fl-font);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  color: var(--fl-ink);
 }
 
-.btn:hover {
+strong, b {
+  font-weight: 500;
+}
+
+.fl-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.fl-container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4.2vw, 60px);
+}
+
+/* Tactile Architectural Buttons */
+.fl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--fl-font);
+  font-weight: 500;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  padding: 11px 20px;
+  border-radius: var(--fl-radius-btn);
+  border: 1px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.28s var(--fl-ease), background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.28s var(--fl-ease);
+}
+
+.fl-btn:hover:not(:disabled) {
   transform: translateY(-1px);
 }
 
-.card {
-  border: 1px solid rgba(15, 23, 42, 0.05);
+.fl-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.fl-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.fl-btn-lg {
+  font-size: 0.94rem;
+  padding: 13px 24px;
+}
+
+.fl-btn-sm {
+  font-size: 0.82rem;
+  padding: 8px 14px;
+}
+
+.fl-btn-dark,
+a.fl-btn-dark,
+.fl-btn-pine,
+a.fl-btn-pine {
+  background: var(--fl-pine, #2b615a);
+  color: #ffffff;
+}
+
+.fl-btn-dark:hover:not(:disabled),
+a.fl-btn-dark:hover,
+.fl-btn-pine:hover:not(:disabled),
+a.fl-btn-pine:hover {
+  background: var(--fl-pine-hover, #214e48);
+  color: #ffffff;
+}
+
+.fl-btn-moss,
+a.fl-btn-moss {
+  background: var(--fl-moss-strong, #daf3a2);
+  color: var(--fl-pine-deep, #1b3b37);
+}
+
+.fl-btn-moss:hover:not(:disabled),
+a.fl-btn-moss:hover {
+  background: #cef08a;
+  color: var(--fl-pine-deep, #1b3b37);
+}
+
+.fl-btn-white,
+a.fl-btn-white {
+  background: #ffffff;
+  color: var(--fl-ink, #2a2c30);
+}
+
+.fl-btn-white:hover:not(:disabled),
+a.fl-btn-white:hover {
+  background: var(--fl-bg-secondary, #efefed);
+  color: var(--fl-ink, #2a2c30);
+}
+
+.fl-btn-outline-light,
+a.fl-btn-outline-light {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
+}
+
+.fl-btn-outline-light:hover:not(:disabled),
+a.fl-btn-outline-light:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.fl-btn-secondary {
+  background: var(--fl-bg-secondary);
+  color: var(--fl-ink);
+}
+
+.fl-btn-secondary:hover:not(:disabled) {
+  background: #e4e4e0;
+  color: var(--fl-ink);
+}
+
+.fl-btn-ghost {
+  background: transparent;
+  color: var(--fl-ink-secondary);
+}
+
+.fl-btn-ghost:hover:not(:disabled) {
+  background: var(--fl-bg-secondary);
+  color: var(--fl-ink);
+}
+
+.fl-btn-sage {
+  background: var(--fl-pine);
+  color: #ffffff;
+}
+
+.fl-btn-sage:hover:not(:disabled) {
+  background: var(--fl-pine-hover);
+  color: #ffffff;
+}
+
+.fl-btn-primary-soft {
+  background: var(--fl-sky-soft);
+  color: var(--fl-sky);
+}
+
+.fl-btn-primary-soft:hover:not(:disabled) {
+  background: #dce9fc;
+  color: #1660a8;
+}
+
+.fl-btn-danger-soft {
+  background: var(--fl-rose-soft);
+  color: var(--fl-rose);
+}
+
+.fl-btn-danger-soft:hover:not(:disabled) {
+  background: #f9dadf;
+  color: #962735;
+}
+
+.fl-btn-sage-soft {
+  background: var(--fl-moss);
+  color: var(--fl-pine);
+}
+
+.fl-btn-sage-soft:hover:not(:disabled) {
+  background: #e0f5cb;
+  color: var(--fl-pine-deep);
+}
+
+/* Gallery Panels */
+.fl-panel {
+  background: var(--fl-surface);
+  border: 1px solid var(--fl-border);
+  border-radius: var(--fl-radius-lg);
+}
+
+.fl-panel-muted {
+  background: var(--fl-bg-secondary);
+  border-radius: var(--fl-radius-lg);
+}
+
+/* Form Controls */
+.fl-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--fl-ink-secondary);
+  margin-bottom: 7px;
+}
+
+.form-control,
+.form-select {
+  background-color: var(--fl-bg-secondary) !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  padding: 11px 14px !important;
+  font-size: 0.91rem !important;
+  color: var(--fl-ink) !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
 .form-control:focus,
 .form-select:focus {
-  box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15);
-  border-color: #86efac;
+  background-color: #ffffff !important;
+  border-color: var(--fl-pine) !important;
+  box-shadow: 0 0 0 3px rgba(43, 97, 90, 0.14) !important;
+  outline: none !important;
+}
+
+.form-control:disabled {
+  opacity: 0.65;
+  color: var(--fl-ink-secondary) !important;
+}
+
+/* Avatar & Progress */
+.fl-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+  background: var(--fl-bg-secondary);
+  color: var(--fl-ink);
+}
+
+.fl-progress-track {
+  width: 100%;
+  height: 6px;
+  background: var(--fl-bg-secondary);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.fl-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--fl-pine);
+  transition: width 0.55s var(--fl-ease);
+}
+
+/* Quiet Gallery Tables */
+.fl-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+}
+
+.fl-table thead th {
+  background: var(--fl-bg);
+  color: var(--fl-ink-secondary);
+  font-size: 0.76rem;
+  font-weight: 500;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--fl-border);
+  white-space: nowrap;
+}
+
+.fl-table tbody td {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--fl-border);
+  vertical-align: middle;
+  font-size: 0.9rem;
+  color: var(--fl-ink);
+}
+
+.fl-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.fl-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.fl-table tbody tr:hover {
+  background: #f6f6f3;
+}
+
+/* Bootstrap Modal Polish */
+.modal-backdrop.show {
+  opacity: 0.34;
+  backdrop-filter: blur(6px);
+}
+
+.modal-content {
+  background: var(--fl-surface) !important;
+  border: 1px solid var(--fl-border) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--fl-shadow-lg) !important;
+  overflow: hidden;
+}
+
+.modal-header {
+  background: var(--fl-bg) !important;
+  padding: 20px 26px !important;
+  border-bottom: 1px solid var(--fl-border) !important;
+}
+
+.modal-title {
+  font-weight: 500 !important;
+  font-size: 1.1rem !important;
+  color: var(--fl-ink) !important;
+}
+
+.modal-body {
+  padding: 24px 26px !important;
+}
+
+.modal-footer {
+  background: var(--fl-bg) !important;
+  padding: 16px 26px !important;
+  border-top: 1px solid var(--fl-border) !important;
+  gap: 10px;
+}
+
+.btn-close {
+  border-radius: 50%;
+  padding: 9px;
+  transition: background-color 0.2s ease, transform 0.25s var(--fl-ease);
+}
+
+.btn-close:hover {
+  background-color: var(--fl-bg-secondary);
+  transform: rotate(90deg);
+}
+
+/* Loader */
+.fl-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 56px 20px;
+  color: var(--fl-ink-secondary);
+  font-size: 0.88rem;
+}
+
+.fl-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--fl-border-strong);
+  border-top-color: var(--fl-pine);
+  animation: flSpin 0.72s linear infinite;
+}
+
+@keyframes flSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Smooth Transitions */
+.flow-fade-enter-active,
+.flow-fade-leave-active {
+  transition: opacity 0.28s var(--fl-ease), transform 0.32s var(--fl-ease);
+}
+
+.flow-fade-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.flow-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* Unhurried Data Arrival Crossfade (Eliminates Flicker) */
+.fl-data-fade-enter-active {
+  transition: opacity 0.45s var(--fl-ease), transform 0.48s var(--fl-ease);
+}
+
+.fl-data-fade-leave-active {
+  transition: opacity 0.22s ease, transform 0.24s ease;
+}
+
+.fl-data-fade-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.fl-data-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+@keyframes flSoftEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fl-soft-enter {
+  animation: flSoftEnter 0.52s var(--fl-ease) both;
+}
+
+/* Public Page-to-Page Architectural Glide (Landing <-> Sign in <-> Register) */
+.fl-public-forward-enter-active {
+  transition: opacity 0.44s var(--fl-ease), transform 0.52s var(--fl-ease), filter 0.44s var(--fl-ease);
+}
+
+.fl-public-forward-leave-active {
+  transition: opacity 0.26s ease, transform 0.28s ease, filter 0.26s ease;
+}
+
+.fl-public-forward-enter-from {
+  opacity: 0;
+  transform: translateY(16px) scale(0.992);
+  filter: blur(4px);
+}
+
+.fl-public-forward-leave-to {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.996);
+  filter: blur(2px);
+}
+
+.fl-public-back-enter-active {
+  transition: opacity 0.44s var(--fl-ease), transform 0.52s var(--fl-ease), filter 0.44s var(--fl-ease);
+}
+
+.fl-public-back-leave-active {
+  transition: opacity 0.26s ease, transform 0.28s ease, filter 0.26s ease;
+}
+
+.fl-public-back-enter-from {
+  opacity: 0;
+  transform: translateY(-14px) scale(0.992);
+  filter: blur(4px);
+}
+
+.fl-public-back-leave-to {
+  opacity: 0;
+  transform: translateY(12px) scale(0.996);
+  filter: blur(2px);
+}
+
+/* Clean Crossfade for Entering / Leaving Dashboards */
+.fl-route-fade-enter-active {
+  transition: opacity 0.36s var(--fl-ease), transform 0.4s var(--fl-ease);
+}
+
+.fl-route-fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fl-route-fade-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.fl-route-fade-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fl-public-forward-enter-active,
+  .fl-public-forward-leave-active,
+  .fl-public-back-enter-active,
+  .fl-public-back-leave-active,
+  .fl-route-fade-enter-active,
+  .fl-route-fade-leave-active {
+    transition: opacity 0.15s ease;
+    transform: none !important;
+    filter: none !important;
+  }
 }

@@ -1,66 +1,51 @@
-
 <template>
-  <div class="container-fluid py-4">
-    
-    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
-      <div class="d-flex align-items-center">
-        <i class="bi bi-compass-fill fs-3 text-success me-2"></i>
-        <h4 class="fw-bold m-0 text-dark">Trekker Portal</h4>
-      </div>
-      <div>
-        <span class="badge bg-success px-3 py-2 fs-6 rounded-pill shadow-sm">
-          <i class="bi bi-person-walking me-1"></i> User
-        </span>
-      </div>
-    </div>
+  <AppShell
+    portal-name="Trekker Portal"
+    role-label="Trekker"
+    :nav-items="navItems"
+    :active-key="currentTab"
+    :page-title="activePageTitle"
+    @select="currentTab = $event"
+    @agent-mutated="refreshKey += 1"
+  >
+    <template #header-actions>
+      <button
+        v-if="currentTab !== 'browse'"
+        type="button"
+        class="fl-btn fl-btn-pine fl-btn-sm"
+        @click="currentTab = 'browse'"
+      >
+        <i class="bi bi-compass"></i>
+        <span>Explore Treks</span>
+      </button>
+    </template>
 
-    <div class="row">
-      
-      <div class="col-md-3 col-lg-2 mb-4">
-        <div class="list-group shadow-sm sticky-top" style="top: 20px;">
-          <button 
-            class="list-group-item list-group-item-action py-3 fw-medium d-flex align-items-center"
-            :class="{ 'active fw-bold': currentTab === 'overview' }"
-            @click="currentTab = 'overview'"
-          >
-            <i class="bi bi-person-circle me-2"></i> My Profile
-          </button>
-          
-          <button 
-            class="list-group-item list-group-item-action py-3 fw-medium d-flex align-items-center"
-            :class="{ 'active fw-bold': currentTab === 'browse' }"
-            @click="currentTab = 'browse'"
-          >
-            <i class="bi bi-search me-2"></i> Browse Treks
-          </button>
-
-          <button 
-            class="list-group-item list-group-item-action py-3 fw-medium d-flex align-items-center"
-            :class="{ 'active fw-bold': currentTab === 'history' }"
-            @click="currentTab = 'history'"
-          >
-            <i class="bi bi-clock-history me-2"></i> My Bookings
-          </button>
-        </div>
-      </div>
-
-      
-      <div class="col-md-9 col-lg-10">
-        <div class="card border-0 shadow-sm p-4 bg-white rounded-3 min-vh-50">
-          <UserOverview v-if="currentTab === 'overview'" @navigate="currentTab = $event" />
-          <UserBrowseTreks v-if="currentTab === 'browse'" @navigate="currentTab = $event" />
-          <UserTrekkingHistory v-if="currentTab === 'history'" />
-        </div>
-      </div>
-    </div>
-  </div>
+    <Transition name="flow-fade" mode="out-in">
+      <UserOverview v-if="currentTab === 'overview'" :key="`overview-${refreshKey}`" @navigate="currentTab = $event" />
+      <UserBrowseTreks v-else-if="currentTab === 'browse'" :key="`browse-${refreshKey}`" @navigate="currentTab = $event" />
+      <UserTrekkingHistory v-else-if="currentTab === 'history'" :key="`history-${refreshKey}`" />
+    </Transition>
+  </AppShell>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import UserOverview from './UserOverview.vue';
-import UserBrowseTreks from './UserBrowseTreks.vue';
-import UserTrekkingHistory from './UserTrekkingHistory.vue';
+import { ref, computed } from 'vue'
+import AppShell from '../layout/AppShell.vue'
+import UserOverview from './UserOverview.vue'
+import UserBrowseTreks from './UserBrowseTreks.vue'
+import UserTrekkingHistory from './UserTrekkingHistory.vue'
 
-const currentTab = ref('overview');
+const currentTab = ref('overview')
+const refreshKey = ref(0)
+
+const navItems = [
+  { key: 'overview', label: 'My Profile', icon: 'bi-person-circle' },
+  { key: 'browse', label: 'Explore Treks', icon: 'bi-compass' },
+  { key: 'history', label: 'My Bookings', icon: 'bi-clock-history' }
+]
+
+const activePageTitle = computed(() => {
+  const match = navItems.find((i) => i.key === currentTab.value)
+  return match ? match.label : 'My Profile'
+})
 </script>

@@ -1,119 +1,176 @@
-
 <template>
   <div>
-    <h5 class="mb-4 text-secondary fw-bold border-bottom pb-2">System Overview</h5>
-    
-    <div v-if="loading" class="text-center py-5">
-      <div class="spinner-border text-primary" role="status"></div>
-    </div>
-    
-    <div v-else-if="error" class="alert alert-danger shadow-sm border-0">
-      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
-    </div>
-
-    <div v-else>
-      
-      <div class="row g-4 mb-5">
-        <div class="col-md-6 col-lg-3">
-          <div class="card bg-primary text-white h-100 border-0 shadow-sm rounded-3">
-            <div class="card-body text-center py-4">
-              <h2 class="display-5 fw-bold mb-0">{{ stats.total_treks || 0 }}</h2>
-              <p class="mb-0 mt-2 small text-uppercase fw-semibold text-white-50">Total Treks</p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="card bg-success text-white h-100 border-0 shadow-sm rounded-3">
-            <div class="card-body text-center py-4">
-              <h2 class="display-5 fw-bold mb-0">{{ stats.total_users || 0 }}</h2>
-              <p class="mb-0 mt-2 small text-uppercase fw-semibold text-white-50">Active Trekkers</p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="card bg-warning text-dark h-100 border-0 shadow-sm rounded-3">
-            <div class="card-body text-center py-4">
-              <h2 class="display-5 fw-bold mb-0">{{ stats.total_staff || 0 }}</h2>
-              <p class="mb-0 mt-2 small text-uppercase fw-semibold text-black-50">Staff Members</p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="card bg-info text-dark h-100 border-0 shadow-sm rounded-3">
-            <div class="card-body text-center py-4">
-              <h2 class="display-5 fw-bold mb-0">{{ stats.total_bookings || 0 }}</h2>
-              <p class="mb-0 mt-2 small text-uppercase fw-semibold text-black-50">Total Bookings</p>
-            </div>
-          </div>
+    <Transition name="fl-data-fade" mode="out-in">
+      <div v-if="loading" key="loading" class="d-flex flex-column gap-4">
+        <SkeletonBlock variant="stats" :count="4" />
+        <div class="fl-panel overflow-hidden">
+          <SkeletonBlock variant="table" :rows="4" />
         </div>
       </div>
 
-      
-      <h5 class="mb-3 text-secondary fw-bold">Recent Booking Ledger</h5>
-      <div class="table-responsive shadow-sm rounded border">
-        <table class="table table-hover align-middle mb-0">
-          <thead class="table-light">
-            <tr>
-              <th class="ps-3">ID</th>
-              <th>Trekker</th>
-              <th>Trek Route</th>
-              <th>Date & Time</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="bookings.length === 0">
-              <td colspan="5" class="text-center py-4 text-muted">No bookings exist yet.</td>
-            </tr>
-            <tr v-for="b in bookings" :key="b.id">
-              <td class="ps-3 text-muted small">#{{ b.id }}</td>
-              <td>
-                <span class="fw-bold d-block text-dark">{{ b.trekker_name }}</span>
-                <small class="text-muted">{{ b.trekker_email }}</small>
-              </td>
-              <td class="fw-medium text-dark">{{ b.trek_name }}</td>
-              <td class="small">{{ b.booking_date }}</td>
-              <td>
-                <span class="badge" :class="b.status === 'Booked' ? 'bg-success' : 'bg-secondary'">{{ b.status }}</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div v-else-if="error" key="error" class="fl-panel p-4">
+        <AlertBanner tone="danger" :message="error" class="mb-3" />
+        <button type="button" class="fl-btn fl-btn-secondary fl-btn-sm" @click="retryLoad">
+          <i class="bi bi-arrow-clockwise"></i>
+          <span>Retry</span>
+        </button>
       </div>
-    </div>
+
+      <div v-else key="loaded">
+        <div class="fl-stats-grid mb-4">
+          <StatCard
+            class="fl-soft-enter"
+            style="animation-delay: 0.02s"
+            label="Published Treks"
+            :value="stats.total_treks || 0"
+            hint="All scheduled itineraries"
+            icon="bi-compass"
+            tone="primary"
+          />
+          <StatCard
+            class="fl-soft-enter"
+            style="animation-delay: 0.08s"
+            label="Active Trekkers"
+            :value="stats.total_users || 0"
+            hint="Registered trekker accounts"
+            icon="bi-people"
+            tone="sage"
+          />
+          <StatCard
+            class="fl-soft-enter"
+            style="animation-delay: 0.14s"
+            label="Staff Guides"
+            :value="stats.total_staff || 0"
+            hint="Provisioned field leaders"
+            icon="bi-person-badge"
+            tone="amber"
+          />
+          <StatCard
+            class="fl-soft-enter"
+            style="animation-delay: 0.2s"
+            label="Total Bookings"
+            :value="stats.total_bookings || 0"
+            hint="Cumulative reservations"
+            icon="bi-calendar2-check"
+            dark
+          />
+        </div>
+
+        <DataTableShell
+          class="fl-soft-enter"
+          style="animation-delay: 0.16s"
+          title="Recent Bookings"
+          :count="bookings.length"
+          :empty="bookings.length === 0"
+          empty-icon="bi-journal-text"
+          empty-title="No bookings yet"
+          empty-description="Trekker reservations will appear here as soon as routes are booked."
+        >
+          <table class="fl-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Trekker</th>
+                <th>Trek Route</th>
+                <th>Date & Time</th>
+                <th class="text-end">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="b in bookings" :key="b.id">
+                <td class="text-muted fl-num">#{{ b.id }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="fl-avatar">{{ (b.trekker_name || '?').slice(0, 2).toUpperCase() }}</span>
+                    <div>
+                      <div class="fw-medium">{{ b.trekker_name }}</div>
+                      <div class="small text-muted">{{ b.trekker_email }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ b.trek_name }}</td>
+                <td class="small text-muted fl-num">{{ b.booking_date }}</td>
+                <td class="text-end">
+                  <StatusBadge :label="b.status" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </DataTableShell>
+      </div>
+    </Transition>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted } from 'vue'
+import StatCard from '../ui/StatCard.vue'
+import StatusBadge from '../ui/StatusBadge.vue'
+import DataTableShell from '../ui/DataTableShell.vue'
+import AlertBanner from '../ui/AlertBanner.vue'
+import SkeletonBlock from '../ui/SkeletonBlock.vue'
+import { withSmoothDelay } from '../../composables/useSmoothLoad'
 
-const stats = ref({});
-const bookings = ref([]);
-const loading = ref(true);
-const error = ref('');
+const stats = ref({})
+const bookings = ref([])
+const loading = ref(true)
+const error = ref('')
 
 const getHeaders = () => ({
   'Authentication-Token': localStorage.getItem('token'),
   'Content-Type': 'application/json'
-});
+})
 
 const fetchDashboardData = async () => {
-  try {
-    const statsRes = await fetch('/api/admin/dashboard', { headers: getHeaders() });
-    const bookRes = await fetch('/api/admin/bookings', { headers: getHeaders() });
-    
-    if (statsRes.ok && bookRes.ok) {
-      stats.value = await statsRes.json();
-      bookings.value = await bookRes.json();
-    } else {
-      error.value = 'Failed to load dashboard metrics.';
-    }
-  } catch (err) {
-    error.value = 'Unable to connect to the server.';
-  } finally {
-    loading.value = false;
-  }
-};
+  error.value = ''
+  await withSmoothDelay(async () => {
+    try {
+      const [statsRes, bookRes] = await Promise.all([
+        fetch('/api/admin/dashboard', { headers: getHeaders() }),
+        fetch('/api/admin/bookings', { headers: getHeaders() })
+      ])
 
-onMounted(fetchDashboardData);
+      if (statsRes.status === 401 || bookRes.status === 401) {
+        return
+      }
+
+      if (statsRes.ok && bookRes.ok) {
+        stats.value = await statsRes.json()
+        bookings.value = await bookRes.json()
+      } else {
+        error.value = 'Failed to load dashboard metrics.'
+      }
+    } catch (err) {
+      error.value = 'Unable to connect to the server.'
+    }
+  })
+  loading.value = false
+}
+
+const retryLoad = () => {
+  loading.value = true
+  fetchDashboardData()
+}
+
+onMounted(fetchDashboardData)
 </script>
+
+<style scoped>
+.fl-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .fl-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .fl-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
