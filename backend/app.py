@@ -7,6 +7,7 @@ from routes.auth import auth_bp
 from routes.admin import admin_bp
 from routes.staff import staff_bp
 from routes.user import user_bp
+from routes.agent import agent_bp
 from flask_security.utils import hash_password
 from flask_cors import CORS
 from config import Config
@@ -52,6 +53,7 @@ def create_app(config=None):
     app.register_blueprint(admin_bp)
     app.register_blueprint(user_bp)
     app.register_blueprint(staff_bp)
+    app.register_blueprint(agent_bp)
 
     with app.app_context():
         db.create_all()
