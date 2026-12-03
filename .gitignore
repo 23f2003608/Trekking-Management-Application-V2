@@ -20,6 +20,8 @@ backend/instance/*.sqlite3
 # Environment files
 .env
 .env.*
+!.env.example
+!backend/.env.example
 
 # Logs
 *.log

@@ -73,21 +73,31 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 
-### 4) Start Redis
+### 4) Configure environment variables
 
-If Redis is installed locally, start it with:
+Copy the example environment file and add your DeepSeek API key for the AI assistant:
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+Edit `backend/.env` and set `DEEPSEEK_API_KEY`. Never commit `backend/.env`.
+
+### 5) Optional: Start Redis
+
+If Redis is running on `localhost:6379`, Flask uses it for caching and Celery background jobs. If Redis is not installed, the backend falls back to in-memory caching automatically so you can run the app right away.
 
 ```bash
 redis-server
 ```
 
-If you use Homebrew on macOS:
+Or with Docker:
 
 ```bash
-brew services start redis
+docker run -d --name trek-redis -p 6379:6379 redis:7-alpine
 ```
 
-### 5) Start the backend
+### 6) Start the backend
 
 ```bash
 python app.py
