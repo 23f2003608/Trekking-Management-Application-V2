@@ -29,6 +29,7 @@ def staff_dashboard():
             "name": t.name,
             "location": t.location,
             "difficulty": t.difficulty,
+            "duration": t.duration,
             "slots_left": t.available_slots,
             "status": t.status,
             "start_date": t.start_date.strftime('%Y-%m-%d'),

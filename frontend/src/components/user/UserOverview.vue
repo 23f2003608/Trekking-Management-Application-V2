@@ -1,141 +1,250 @@
-
 <template>
   <div>
-    <div v-if="loading" class="text-center py-5">
-      <div class="spinner-border text-success" role="status"></div>
-    </div>
-    
-    <div v-else>
-      
-      <div class="row align-items-center mb-5 bg-light p-4 rounded-3 border-start border-5 border-success shadow-sm">
-        <div class="col-md-8">
-          <h3 class="fw-bold text-dark mb-2">Welcome back, {{ userData.username }}!</h3>
-          <p class="text-muted mb-0">Ready for your next adventure? Check out our latest open routes.</p>
-        </div>
-        <div class="col-md-4 text-md-end mt-3 mt-md-0">
-          <button @click="$emit('navigate', 'browse')" class="btn btn-success fw-bold px-4 py-2 shadow-sm">
-            <i class="bi bi-compass-fill me-2"></i> Find a Trek
+    <Transition name="fl-data-fade" mode="out-in">
+      <div v-if="loading" key="loading">
+        <SkeletonBlock variant="profile" />
+      </div>
+
+      <div v-else key="loaded">
+        <!-- Atmospheric Welcome Banner -->
+        <section class="fl-user-hero mb-4 fl-soft-enter">
+        <img src="/images/alpine-trail.jpg" alt="" class="fl-user-hero-img" />
+        <div class="fl-user-hero-scrim"></div>
+        <div class="fl-user-hero-inner">
+          <div>
+            <h2>Welcome back, {{ userData.username }}.</h2>
+            <p>Browse open routes and reserve your next spot.</p>
+          </div>
+          <button @click="$emit('navigate', 'browse')" class="fl-btn fl-btn-white">
+            <span>Browse Treks</span>
+            <i class="bi bi-arrow-right"></i>
           </button>
         </div>
+      </section>
+
+      <!-- Quick KPI Strip -->
+      <div class="fl-user-stats mb-4">
+        <StatCard
+          label="Total Bookings"
+          :value="userData.history.length"
+          hint="All-time reservations"
+          icon="bi-journal-bookmark"
+          tone="primary"
+        />
+        <StatCard
+          label="Active Treks"
+          :value="activeBookings"
+          hint="Upcoming confirmed itineraries"
+          icon="bi-compass"
+          tone="sage"
+        />
+        <StatCard
+          label="Completed Treks"
+          :value="completedBookings"
+          hint="Finished expeditions"
+          icon="bi-award"
+          dark
+        />
       </div>
 
+      <!-- Profile Settings + History Shortcut -->
       <div class="row g-4">
-        
-        <div class="col-md-6">
-          <div class="card border border-light shadow-sm h-100">
-            <div class="card-header bg-white border-bottom-0 pt-4 pb-0 fw-bold fs-5">
-              <i class="bi bi-gear-fill text-secondary me-2"></i> Profile Settings
-            </div>
-            <div class="card-body p-4">
-              <form @submit.prevent="updateProfile">
-                <div class="mb-3">
-                  <label class="form-label small fw-bold text-muted">Email Address</label>
-                  <input type="email" class="form-control bg-light" :value="userData.email" disabled>
-                  <small class="text-muted d-block mt-1"><i class="bi bi-info-circle me-1"></i> Email cannot be changed.</small>
-                </div>
-                <div class="mb-4">
-                  <label class="form-label small fw-bold text-muted">Display Username</label>
-                  <input type="text" class="form-control" v-model="profileForm.username" required>
-                </div>
+        <div class="col-lg-7">
+          <section class="fl-panel p-4 h-100">
+            <h5 class="fw-semibold mb-1">Profile Settings</h5>
+            <p class="small text-muted mb-4">Keep your trekker display identity up to date.</p>
 
-                <div v-if="updateMsg" class="alert alert-success py-2 small border-0">{{ updateMsg }}</div>
-                <div v-if="updateErr" class="alert alert-danger py-2 small border-0">{{ updateErr }}</div>
+            <form @submit.prevent="updateProfile" class="d-flex flex-column gap-3">
+              <div>
+                <label class="fl-label">Email Address</label>
+                <input type="email" class="form-control" :value="userData.email" disabled />
+                <div class="small text-muted mt-1">
+                  <i class="bi bi-lock me-1"></i>Email address cannot be modified.
+                </div>
+              </div>
 
-                <button type="submit" class="btn btn-outline-success fw-bold w-100" :disabled="submitting">
-                  <span v-if="submitting" class="spinner-border spinner-border-sm me-2"></span>
-                  {{ submitting ? 'Saving...' : 'Save Changes' }}
+              <div>
+                <label class="fl-label">Display Username</label>
+                <input type="text" class="form-control" v-model="profileForm.username" required />
+              </div>
+
+              <div>
+                <button type="submit" class="fl-btn fl-btn-dark" :disabled="submitting">
+                  <span v-if="submitting" class="spinner-border spinner-border-sm"></span>
+                  <span>{{ submitting ? 'Saving...' : 'Save Changes' }}</span>
                 </button>
-              </form>
-            </div>
-          </div>
+              </div>
+            </form>
+          </section>
         </div>
 
-        
-        <div class="col-md-6">
-          <div class="card border-0 shadow-sm h-100 bg-success text-white rounded-3">
-            <div class="card-body p-4 d-flex flex-column justify-content-center">
-              <h5 class="fw-bold mb-4 text-white-50 text-uppercase tracking-wide">Your Journey</h5>
-              
-              <div class="d-flex justify-content-between align-items-center border-bottom border-light border-opacity-25 pb-3 mb-3">
-                <span class="fs-5">Total Bookings</span>
-                <span class="display-6 fw-bold mb-0">{{ userData.history.length }}</span>
-              </div>
-              
-              <div class="d-flex justify-content-between align-items-center border-bottom border-light border-opacity-25 pb-3 mb-4">
-                <span class="fs-5">Active Treks</span>
-                <span class="display-6 fw-bold mb-0">{{ activeBookings }}</span>
-              </div>
-              
-              <button @click="$emit('navigate', 'history')" class="btn btn-light text-success fw-bold mt-auto py-2">
-                View Full History <i class="bi bi-arrow-right ms-1"></i>
-              </button>
+        <div class="col-lg-5">
+          <section class="fl-panel-muted p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <h5 class="fw-medium mb-2">Booking History</h5>
+              <p class="small text-muted mb-4">
+                Review past and upcoming treks, cancel open bookings, or export your log as CSV.
+              </p>
             </div>
-          </div>
+            <button @click="$emit('navigate', 'history')" class="fl-btn fl-btn-secondary w-100">
+              <span>View Full History</span>
+              <i class="bi bi-arrow-right"></i>
+            </button>
+          </section>
         </div>
       </div>
-    </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue'
+import { toast } from 'vue-sonner'
+import StatCard from '../ui/StatCard.vue'
+import SkeletonBlock from '../ui/SkeletonBlock.vue'
+import { withSmoothDelay } from '../../composables/useSmoothLoad'
 
-defineEmits(['navigate']);
+defineEmits(['navigate'])
 
-const userData = ref({ username: '', email: '', history: [] });
-const profileForm = ref({ username: '' });
-const loading = ref(true);
-const submitting = ref(false);
-const updateMsg = ref('');
-const updateErr = ref('');
+const userData = ref({ username: '', email: '', history: [] })
+const profileForm = ref({ username: '' })
+const loading = ref(true)
+const submitting = ref(false)
 
 const getHeaders = () => ({
   'Authentication-Token': localStorage.getItem('token'),
   'Content-Type': 'application/json'
-});
+})
 
 const loadDashboard = async () => {
-  try {
-    const res = await fetch('/api/user/dashboard', { headers: getHeaders() });
-    if (res.ok) {
-      userData.value = await res.json();
-      profileForm.value.username = userData.value.username;
+  await withSmoothDelay(async () => {
+    try {
+      const res = await fetch('/api/user/dashboard', { headers: getHeaders() })
+      if (res.ok) {
+        userData.value = await res.json()
+        profileForm.value.username = userData.value.username
+      }
+    } catch (err) {
+      console.error('Failed to load user profile.')
     }
-  } catch (err) {
-    console.error('Failed to load user profile.');
-  } finally {
-    loading.value = false;
-  }
-};
+  })
+  loading.value = false
+}
 
-const activeBookings = computed(() => {
-  return userData.value.history.filter(b => b.booking_status === 'Booked' && b.trek_status !== 'Completed').length;
-});
+const activeBookings = computed(
+  () =>
+    userData.value.history.filter(
+      (b) => b.booking_status === 'Booked' && b.trek_status !== 'Completed'
+    ).length
+)
+
+const completedBookings = computed(
+  () =>
+    userData.value.history.filter(
+      (b) => b.booking_status === 'Completed' || b.trek_status === 'Completed'
+    ).length
+)
 
 const updateProfile = async () => {
-  submitting.value = true;
-  updateMsg.value = '';
-  updateErr.value = '';
-  
+  submitting.value = true
+
   try {
     const res = await fetch('/api/user/profile', {
       method: 'PUT',
       headers: getHeaders(),
       body: JSON.stringify(profileForm.value)
-    });
-    const data = await res.json();
+    })
+    const data = await res.json().catch(() => ({}))
     if (res.ok) {
-      updateMsg.value = data.message || 'Profile updated successfully.';
-      userData.value.username = profileForm.value.username;
+      toast.success(data.message || 'Profile updated')
+      userData.value.username = profileForm.value.username
     } else {
-      updateErr.value = data.message || 'Failed to update profile.';
+      toast.error(data.message || 'Failed to update profile.')
     }
   } catch (err) {
-    updateErr.value = 'Server connection error.';
+    toast.error('Server connection error.')
   } finally {
-    submitting.value = false;
+    submitting.value = false
   }
-};
+}
 
-onMounted(loadDashboard);
+onMounted(loadDashboard)
 </script>
+
+<style scoped>
+.fl-user-hero {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  min-height: 176px;
+  display: flex;
+  align-items: flex-end;
+  background: var(--fl-inverse);
+}
+
+.fl-user-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fl-user-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(16, 18, 25, 0.85) 0%, rgba(16, 18, 25, 0.48) 60%, rgba(16, 18, 25, 0.35) 100%);
+}
+
+.fl-user-hero-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 28px 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.fl-user-kicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6ee7b7;
+  margin-bottom: 6px;
+}
+
+.fl-user-hero-inner h2 {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 400;
+  color: #ffffff;
+  margin: 0 0 6px;
+}
+
+.fl-user-hero-inner p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: rgba(252, 251, 248, 0.78);
+}
+
+.fl-user-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .fl-user-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .fl-user-hero-inner {
+    padding: 22px 20px;
+  }
+}
+</style>
